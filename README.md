@@ -88,6 +88,7 @@ cd estoque_python
 ```bash
 cp .env.example .env
 # Edite o arquivo .env com suas configurações
+# O arquivo .env.example contém todas as variáveis necessárias
 ```
 
 ### 3. Construa e inicie os containers
