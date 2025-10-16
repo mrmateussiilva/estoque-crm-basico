@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Confirmar Pedido - CRM Django{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white"><h5>Confirmar Pedido</h5></div>
+            <div class="card-body">
+                <p>Confirmar pedido <strong>{{ order.order_number }}</strong>?</p>
+                <p>Esta ação irá reduzir o estoque dos produtos.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Confirmar</button>
+                    <a href="{% url 'order_detail' order.pk %}" class="btn btn-secondary">Cancelar</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

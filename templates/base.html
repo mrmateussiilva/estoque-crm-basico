@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CRM Django{% endblock %}</title>
+    
+    <!-- Bootstrap 4 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: #343a40;
+            padding-top: 20px;
+        }
+        .sidebar a {
+            color: #adb5bd;
+            padding: 10px 20px;
+            display: block;
+            text-decoration: none;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background: #495057;
+            color: #fff;
+        }
+        .main-content {
+            padding: 20px;
+        }
+        .card {
+            margin-bottom: 20px;
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+        .navbar {
+            box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075);
+        }
+        .stat-card {
+            border-left: 4px solid;
+        }
+        .stat-card.primary { border-left-color: #007bff; }
+        .stat-card.success { border-left-color: #28a745; }
+        .stat-card.warning { border-left-color: #ffc107; }
+        .stat-card.danger { border-left-color: #dc3545; }
+        .stat-card.info { border-left-color: #17a2b8; }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            <i class="fas fa-chart-line"></i> CRM Django
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown">
+                        <i class="fas fa-user"></i> {{ user.get_full_name|default:user.username }}
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        <a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-user-edit"></i> Perfil</a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Sair</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <div class="sidebar-sticky">
+                    <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a href="{% url 'customer_list' %}" class="{% if 'customer' in request.path %}active{% endif %}">
+                        <i class="fas fa-users"></i> Clientes
+                    </a>
+                    <a href="{% url 'supplier_list' %}" class="{% if 'supplier' in request.path %}active{% endif %}">
+                        <i class="fas fa-truck"></i> Fornecedores
+                    </a>
+                    <a href="{% url 'product_list' %}" class="{% if 'product' in request.path %}active{% endif %}">
+                        <i class="fas fa-box"></i> Produtos
+                    </a>
+                    <a href="{% url 'inventory_list' %}" class="{% if 'inventory' in request.path %}active{% endif %}">
+                        <i class="fas fa-warehouse"></i> Estoque
+                    </a>
+                    <a href="{% url 'order_list' %}" class="{% if 'sales' in request.path %}active{% endif %}">
+                        <i class="fas fa-shopping-cart"></i> Vendas
+                    </a>
+                    <a href="{% url 'invoice_list' %}" class="{% if 'invoice' in request.path %}active{% endif %}">
+                        <i class="fas fa-file-invoice-dollar"></i> Faturas
+                    </a>
+                    <hr style="border-color: #495057;">
+                    <a href="{% url 'inventory_report' %}">
+                        <i class="fas fa-chart-bar"></i> Relatórios
+                    </a>
+                    <a href="/admin/" target="_blank">
+                        <i class="fas fa-cog"></i> Admin
+                    </a>
+                </div>
+            </nav>
+            
+            <!-- Main content for authenticated users -->
+            <main role="main" class="col-md-10 ml-sm-auto main-content">
+    {% else %}
+    <!-- Login page without sidebar -->
+    <div class="container">
+    {% endif %}
+    
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show{% if not user.is_authenticated %} mt-3{% endif %}" role="alert">
+                            {{ message %}
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                {% block content %}{% endblock %}
+    
+    {% if user.is_authenticated %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+    </div>
+    {% endif %}
+    
+    <!-- jQuery, Popper.js, Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.min.js"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

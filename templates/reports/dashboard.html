@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CRM Django{% endblock %}
+
+{% block content %}
+<h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+<p class="text-muted">Visão geral do sistema nos últimos 30 dias</p>
+<hr>
+
+<!-- KPI Cards -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="card stat-card success">
+            <div class="card-body">
+                <h6 class="text-muted">Vendas Total</h6>
+                <h3>R$ {{ total_sales|floatformat:2 }}</h3>
+                <small class="text-muted">{{ total_orders }} pedidos</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card warning">
+            <div class="card-body">
+                <h6 class="text-muted">Pedidos Pendentes</h6>
+                <h3>{{ pending_orders }}</h3>
+                <small class="text-muted">Aguardando confirmação</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card danger">
+            <div class="card-body">
+                <h6 class="text-muted">Estoque Baixo</h6>
+                <h3>{{ low_stock_count }}</h3>
+                <small class="text-muted">{{ out_of_stock }} esgotados</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card info">
+            <div class="card-body">
+                <h6 class="text-muted">Faturas Pendentes</h6>
+                <h3>{{ pending_invoices }}</h3>
+                <small class="text-muted">A receber</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Top Produtos -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-trophy"></i> Top 5 Produtos</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th class="text-right">Qtd Vendida</th>
+                                <th class="text-right">Receita</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in top_products %}
+                            <tr>
+                                <td>{{ product.product__name }}</td>
+                                <td class="text-right">{{ product.total_sold }}</td>
+                                <td class="text-right">R$ {{ product.revenue|floatformat:2 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Nenhum dado disponível</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Clientes -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-users"></i> Top 5 Clientes</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th class="text-right">Pedidos</th>
+                                <th class="text-right">Total Gasto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in top_customers %}
+                            <tr>
+                                <td>{{ customer.name }}</td>
+                                <td class="text-right">{{ customer.order_count }}</td>
+                                <td class="text-right">R$ {{ customer.total_spent|floatformat:2|default:"0.00" }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">Nenhum dado disponível</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alertas e Pedidos Recentes -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-exclamation-triangle"></i> Alertas de Estoque</h5>
+            </div>
+            <div class="card-body">
+                {% if stock_alerts %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>SKU</th>
+                                <th class="text-right">Estoque Atual</th>
+                                <th class="text-right">Limite Mínimo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in stock_alerts %}
+                            <tr>
+                                <td>{{ alert.product.name }}</td>
+                                <td>{{ alert.product.sku }}</td>
+                                <td class="text-right"><span class="badge badge-danger">{{ alert.product.current_stock }}</span></td>
+                                <td class="text-right">{{ alert.threshold }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'stock_alerts' %}" class="btn btn-sm btn-outline-primary">Ver todos os alertas</a>
+                {% else %}
+                <p class="text-muted mb-0">Nenhum alerta de estoque no momento.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-shopping-cart"></i> Últimos Pedidos</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Número</th>
+                                <th>Cliente</th>
+                                <th>Vendedor</th>
+                                <th>Status</th>
+                                <th class="text-right">Total</th>
+                                <th>Data</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td><strong>{{ order.order_number }}</strong></td>
+                                <td>{{ order.customer.name }}</td>
+                                <td>{{ order.seller.get_full_name }}</td>
+                                <td>
+                                    {% if order.status == 'DRAFT' %}
+                                        <span class="badge badge-secondary">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'CONFIRMED' %}
+                                        <span class="badge badge-success">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'SHIPPED' %}
+                                        <span class="badge badge-info">{{ order.get_status_display }}</span>
+                                    {% elif order.status == 'CANCELLED' %}
+                                        <span class="badge badge-danger">{{ order.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">R$ {{ order.total|floatformat:2 }}</td>
+                                <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center text-muted">Nenhum pedido registrado</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-primary">Ver todos os pedidos</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

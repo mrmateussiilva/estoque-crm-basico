@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Relatório de Estoque - CRM Django{% endblock %}
+{% block content %}
+<h2><i class="fas fa-chart-bar"></i> Relatório de Estoque</h2>
+<div class="card">
+    <div class="card-body">
+        <table class="table">
+            <thead><tr><th>Produto</th><th>SKU</th><th>Categoria</th><th>Quantidade</th><th>Valor em Estoque</th></tr></thead>
+            <tbody>
+                {% for inv in inventories %}
+                <tr>
+                    <td>{{ inv.product.name }}</td>
+                    <td>{{ inv.product.sku }}</td>
+                    <td>{{ inv.product.category.name|default:"-" }}</td>
+                    <td>{{ inv.quantity }}</td>
+                    <td>R$ {{ inv.product.sale_price|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Fatura {{ invoice.invoice_number }} - CRM Django{% endblock %}
+{% block content %}
+<h2><i class="fas fa-file-invoice"></i> Fatura {{ invoice.invoice_number }}</h2>
+<div class="card">
+    <div class="card-body">
+        <p><strong>Cliente:</strong> {{ invoice.order.customer.name }}</p>
+        <p><strong>Pedido:</strong> {{ invoice.order.order_number }}</p>
+        <p><strong>Status:</strong> <span class="badge badge-info">{{ invoice.get_status_display }}</span></p>
+        <p><strong>Total:</strong> R$ {{ invoice.total_amount|floatformat:2 }}</p>
+        <p><strong>Pago:</strong> R$ {{ invoice.paid_amount|floatformat:2 }}</p>
+        <p><strong>Restante:</strong> R$ {{ invoice.remaining_amount|floatformat:2 }}</p>
+        <hr>
+        <h5>Pagamentos</h5>
+        <table class="table">
+            <thead><tr><th>Método</th><th>Valor</th><th>Data</th></tr></thead>
+            <tbody>
+                {% for payment in payments %}
+                <tr><td>{{ payment.get_method_display }}</td><td>R$ {{ payment.amount|floatformat:2 }}</td><td>{{ payment.payment_date|date:"d/m/Y" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-muted text-center">Nenhum pagamento registrado</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+

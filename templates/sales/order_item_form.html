@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Adicionar Item - CRM Django{% endblock %}
+{% block content %}
+<h2>Adicionar Item ao Pedido {{ order.order_number }}</h2>
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">{{ form.product.label_tag }}{{ form.product }}</div>
+            <div class="form-group">{{ form.quantity.label_tag }}{{ form.quantity }}</div>
+            <div class="form-group">{{ form.unit_price.label_tag }}{{ form.unit_price }}</div>
+            <button type="submit" class="btn btn-primary">Adicionar</button>
+            <a href="{% url 'order_detail' order.pk %}" class="btn btn-secondary">Voltar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+

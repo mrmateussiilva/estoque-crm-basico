@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ customer.name }} - CRM Django{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="fas fa-user"></i> {{ customer.name }}</h2>
+    <div>
+        <a href="{% url 'customer_update' customer.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+        <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Informações do Cliente</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Nome:</strong> {{ customer.name }}</p>
+                <p><strong>Email:</strong> {{ customer.email|default:"Não informado" }}</p>
+                <p><strong>Telefone:</strong> {{ customer.phone|default:"Não informado" }}</p>
+                <p><strong>Celular:</strong> {{ customer.mobile|default:"Não informado" }}</p>
+                <p><strong>CPF/CNPJ:</strong> {{ customer.document|default:"Não informado" }}</p>
+                <p><strong>Status:</strong> 
+                    {% if customer.is_active %}
+                        <span class="badge badge-success">Ativo</span>
+                    {% else %}
+                        <span class="badge badge-secondary">Inativo</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Endereço</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Endereço:</strong> {{ customer.address|default:"Não informado" }}</p>
+                <p><strong>Cidade:</strong> {{ customer.city|default:"Não informado" }}</p>
+                <p><strong>Estado:</strong> {{ customer.state|default:"Não informado" }}</p>
+                <p><strong>CEP:</strong> {{ customer.zip_code|default:"Não informado" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if customer.notes %}
+<div class="card mt-3">
+    <div class="card-header">
+        <h5>Observações</h5>
+    </div>
+    <div class="card-body">
+        <p>{{ customer.notes }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h5>Últimos Pedidos</h5>
+    </div>
+    <div class="card-body">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Status</th>
+                        <th class="text-right">Total</th>
+                        <th>Data</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.order_number }}</td>
+                        <td><span class="badge badge-info">{{ order.get_status_display }}</span></td>
+                        <td class="text-right">R$ {{ order.total|floatformat:2 }}</td>
+                        <td>{{ order.created_at|date:"d/m/Y" }}</td>
+                        <td>
+                            <a href="{% url 'order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">Nenhum pedido registrado para este cliente.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
